@@ -1,0 +1,87 @@
+package br.com.onsale.service;
+
+import br.com.onsale.dto.produto.ProdutoCreateOrUpdateDTO;
+import br.com.onsale.dto.produto.ProdutoResponseDTO;
+import br.com.onsale.model.Produto;
+import br.com.onsale.repository.ProdutoRepository;
+import jakarta.persistence.EntityNotFoundException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class ProdutoService {
+
+    @Autowired
+    private ProdutoRepository repository;
+
+    public List<ProdutoResponseDTO> listar(){
+        return repository.findAll().stream().map(ProdutoResponseDTO::new).toList();
+    }
+
+    public ProdutoResponseDTO criar(ProdutoCreateOrUpdateDTO dto){
+
+        Produto produto = new Produto(
+                dto.nome(),
+                dto.descricao(),
+                dto.preco(),
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()
+
+        );
+
+        repository.save(produto);
+
+        return new ProdutoResponseDTO(
+                produto.getId(),
+                produto.getNome(),
+                produto.getDescricao(),
+                produto.getPreco(),
+                produto.getAtivo(),
+                produto.getCriacao(),
+                produto.getAtualizado()
+        );
+    }
+
+    public ProdutoResponseDTO atualizar(UUID id, ProdutoCreateOrUpdateDTO dto){
+
+        var produto = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não localizado!"));
+
+        produto.AtualizacaoProduto(
+                dto.nome(),
+                dto.descricao(),
+                dto.preco(),
+                LocalDateTime.now()
+        );
+
+        return new ProdutoResponseDTO(
+                produto.getId(),
+                produto.getNome(),
+                produto.getDescricao(),
+                produto.getPreco(),
+                produto.getAtivo(),
+                produto.getCriacao(),
+                produto.getAtualizado()
+        );
+    }
+
+    public void desativar(UUID id){
+        var produto = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
+
+        produto.DesativarProduto(false);
+    }
+
+    public void excluir(UUID id){
+        var produto = repository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Produto não encontrado"));
+
+        repository.delete(produto);
+    }
+
+}

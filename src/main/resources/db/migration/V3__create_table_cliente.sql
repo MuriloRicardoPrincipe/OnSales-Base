@@ -1,0 +1,8 @@
+CREATE TABLE cliente (
+    id BINARY(16) NOT NULL,
+    nome VARCHAR(150) NOT NULL,
+    tipo_documento VARCHAR(10) NOT NULL,
+    documento VARCHAR(14) NOT NULL UNIQUE,
+    criacao TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    PRIMARY KEY (id)
+);
