@@ -6,6 +6,7 @@ import br.com.onsale.model.Produto;
 import br.com.onsale.repository.ProdutoRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -17,6 +18,14 @@ public class ProdutoService {
 
     @Autowired
     private ProdutoRepository repository;
+
+    @Autowired
+    private final KafkaTemplate<String, Object> kafkaTemplate;
+
+    public ProdutoService(ProdutoRepository produtoRepository, KafkaTemplate<String, Object> kafkaTemplate) {
+        this.repository = produtoRepository;
+        this.kafkaTemplate = kafkaTemplate;
+    }
 
     public List<ProdutoResponseDTO> listar(){
         return repository.findAll().stream().map(ProdutoResponseDTO::new).toList();
@@ -35,6 +44,8 @@ public class ProdutoService {
         );
 
         repository.save(produto);
+
+        kafkaTemplate.send("estoque-topic", String.valueOf(produto.getId()), produto);
 
         return new ProdutoResponseDTO(
                 produto.getId(),
